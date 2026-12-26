@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klawsome TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fff0f6;--title:#dc5269;--val:#dc5269;--foot:#ff6b9d;--hl:#fff3d1;--plum:#4a2b5c;--rasp:#dc5269;--butter:#f3e79b;--peri:#5560a3;--hot:#ff6b9d;
+    --pink:#ffcce0;--lav:#e2dcf1;--but:#ffecc4;--sky:#cfe2f6;--mint:#d3efe3}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden}
+  /* everything is laid out on a fixed 1920x1080 canvas, then scaled to fit the screen */
+  #cv{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:visible;transform-origin:center center}
+  /* on screens wider/taller than 16:9, let the footer colour run to the screen edges */
+  .foot:before{content:"";position:absolute;top:0;bottom:-600px;left:-3000px;right:-3000px;background:inherit;z-index:-1}
+  body{background:var(--bg);transition:background-color 1s ease;color:var(--plum);font-family:"Fredoka","Arial Rounded MT Bold","Trebuchet MS",sans-serif}
+  /* decorative background, like the template */
+  .bub{position:absolute;border-radius:50%;border:2.3px solid rgba(0,0,0,.06);opacity:.75}
+  .deco{position:absolute;font-size:34.6px;animation:float 6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-15.4px) rotate(8deg)}}
+  .top{position:absolute;top:0;left:0;right:0;height:161.3px;display:flex;justify-content:space-between;align-items:center;padding:0 57.6px;z-index:2}
+  .logo{height:145.9px;margin-top:11.5px;filter:drop-shadow(0 5.8px 9.6px rgba(85,96,163,.25))}
+  .tiles{display:flex;gap:23px}
+  .tile{border-radius:26.9px;padding:9.6px 30.7px;text-align:center;min-width:230.4px;border:3.8px solid #fff;box-shadow:0 7.7px 19.2px rgba(220,82,105,.15)}
+  .tile:nth-child(1){background:var(--pink)}.tile:nth-child(2){background:var(--lav)}
+  .tile b{display:block;font-size:53.8px;font-weight:700;color:var(--title);transition:color 1s;line-height:1.1}
+  .tile > span{font-size:19.2px;font-weight:600;text-transform:uppercase;letter-spacing:1.9px}
+  .dotrow{position:absolute;top:167px;left:57.6px;right:57.6px;display:flex;justify-content:space-between;z-index:2}
+  .dotrow i{width:17.3px;height:17.3px;border-radius:50%;border:2.9px solid #fff}
+  .stage{position:absolute;top:192px;bottom:119px;left:57.6px;right:57.6px;z-index:2}
+  .slide{position:absolute;inset:0;opacity:0;transform:translateY(19.2px);transition:opacity .8s ease,transform .8s ease}
+  .slide.on{opacity:1;transform:none}
+  h1{font-size:74.9px;font-weight:700;margin:0;line-height:1.05;color:var(--title)}
+  .sub{font-size:28.8px;font-weight:500;margin:9.6px 0 23px;opacity:.85}
+  .list{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,1fr);gap:17.3px 38.4px;height:calc(100% - 142.1px)}
+  .list.one{grid-template-columns:1fr;width:58%}
+  .row{display:flex;align-items:center;background:#fff;border-radius:23px;padding:0 28.8px;font-size:44.2px;min-height:0;
+    border-left:13.4px solid var(--c);box-shadow:0 6.7px 19.2px rgba(220,82,105,.12)}
+  .rank{flex:none;width:65.3px;height:65.3px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:700;margin-right:25px;background:#f4e9f7;font-size:32.6px}
+  .r1 .rank{background:#ffcf4a}.r2 .rank{background:#c9d2ea}.r3 .rank{background:#f3a878}
+  .r1{background:linear-gradient(90deg,var(--hl),#fff)}
+  .name{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .val{color:var(--val);font-weight:700;margin-left:19.2px;white-space:nowrap}
+  .club{display:grid;grid-template-columns:1.45fr 1fr;gap:46.1px;height:100%}
+  .names{display:grid;grid-template-columns:repeat(4,1fr);gap:13.4px 19.2px;align-content:start;margin-top:7.7px}
+  .names.big{grid-template-columns:repeat(2,1fr);gap:19.2px 26.9px}
+  .names div{font-size:30.7px;font-weight:600;background:#fff;border-radius:15.4px;padding:9.6px 17.3px;border-left:9.6px solid var(--c);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 5.8px 15.4px rgba(220,82,105,.1)}
+  .names.big div{font-size:46.1px;padding:15.4px 23px}
+  .join{border-radius:34.6px;padding:28.8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    background:linear-gradient(160deg,var(--pink),var(--lav) 55%,var(--sky));border:4.8px solid #fff;box-shadow:0 9.6px 30.7px rgba(85,96,163,.2)}
+  .join .circ{width:134.4px;height:134.4px;margin-bottom:11.5px}
+  .join h2{font-size:55.7px;font-weight:700;margin:0 0 9.6px;color:var(--title);line-height:1.05}
+  .perks{list-style:none;padding:0;margin:0 0 19.2px;display:grid;grid-template-columns:1fr 1fr;gap:7.7px 30.7px;text-align:left}
+  .perks li{font-size:27.8px;font-weight:600;white-space:nowrap}
+  .perks li:before{content:"\2605";color:var(--title);margin-right:9.6px}
+  .qr{background:#fff;border-radius:23px;padding:15.4px;box-shadow:0 5.8px 15.4px rgba(0,0,0,.08)}
+  .qr img{width:290px;height:290px;display:block;image-rendering:pixelated}
+  .link{font-size:30.7px;font-weight:700;color:var(--peri);margin-top:15.4px}
+  .join small{font-size:28.8px;font-weight:600;margin-top:19.2px}
+  .empty{font-size:42.2px;font-weight:600;margin-top:38.4px}
+  .prog{position:absolute;bottom:94.1px;right:57.6px;z-index:2}
+  .prog span{display:inline-block;width:15.4px;height:15.4px;border-radius:50%;background:#e9c7d8;margin-left:7.7px;transition:all .3s}
+  .prog span.on{background:var(--foot);width:38.4px;border-radius:7.7px}
+  .foot{position:absolute;bottom:0;left:0;right:0;height:80.6px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 57.6px;font-size:25px;font-weight:500;background:var(--foot);color:#fff;z-index:2;transition:background-color 1s ease}
+  .foot .mid{font-weight:600}
+  .stale{opacity:.6}
+</style></head>
+<body>
+<div id="cv">
+  <div class="bub" style="width:691.2px;height:691.2px;left:-76.8px;top:-115.2px;background:var(--pink)"></div>
+  <div class="bub" style="width:537.6px;height:537.6px;left:729.6px;top:-230.4px;background:var(--lav)"></div>
+  <div class="bub" style="width:345.6px;height:345.6px;right:76.8px;top:422.4px;background:var(--but)"></div>
+  <div class="bub" style="width:384px;height:384px;left:96px;bottom:-172.8px;background:var(--sky)"></div>
+  <div class="bub" style="width:499.2px;height:499.2px;right:-115.2px;bottom:-230.4px;background:var(--mint)"></div>
+  <div class="deco" style="left:38.4px;top:844.8px;color:#ffb3cf">&#9829;</div>
+  <div class="deco" style="right:38.4px;top:384px;color:#b8b0e0;animation-delay:-2s">&#10022;</div>
+  <div class="deco" style="left:902.4px;bottom:115.2px;color:#f5d36a;animation-delay:-4s">&#9733;</div>
+  <div class="deco" style="right:307.2px;bottom:172.8px;color:#ff8fb8;animation-delay:-1s">&#9829;</div>
+
+  <div class="top"><img class="logo" id="logoH" alt="Klawsome"><div class="tiles" id="tiles"></div></div>
+  <div class="dotrow" id="dotrow"></div>
+  <div class="stage" id="stage"></div>
+  <div class="prog" id="prog"></div>
+  <div class="foot">
+    <div>&#11088; Earn points: enter your phone # at checkout!</div>
+    <div class="mid">klawsomenovi.com &#10022; @klawsomeclaw &#10022; Sakura Novi, MI &#128062;</div>
+    <div id="updated"></div>
+  </div>
+</div>
+<script type="text/plain" id="app">
+var CFG = window.BOOT.cfg, ASSETS = window.BOOT.assets;
+var ACCENTS = ['#ff8fb8','#a99be0','#f5c95a','#7fb2ea','#6fd3a9'];
+/* each slide gets the next pastel theme: background, heading/number colour, footer bar, #1 row glow */
+var THEMES = [
+  {bg:'#fff0f6', title:'#dc5269', val:'#dc5269', foot:'#ff6b9d', hl:'#ffe1ec'}, // pink
+  {bg:'#eef5ff', title:'#3a6cc0', val:'#3a6cc0', foot:'#6fa8f5', hl:'#dcebff'}, // blue
+  {bg:'#ebfaf2', title:'#2a9466', val:'#2a9466', foot:'#55c494', hl:'#d6f5e6'}, // green
+  {bg:'#f4efff', title:'#7656c6', val:'#7656c6', foot:'#a38ae6', hl:'#e8e0ff'}, // lavender
+  {bg:'#fff7e6', title:'#d27a1f', val:'#d27a1f', foot:'#f3ab45', hl:'#ffeccc'}, // butter / peach
+  {bg:'#eafafa', title:'#22918f', val:'#22918f', foot:'#4cc3c0', hl:'#d4f3f2'}  // aqua
+];
+function applyTheme(i){
+  var t = THEMES[i % THEMES.length], st = document.documentElement.style;
+  st.setProperty('--bg', t.bg); st.setProperty('--title', t.title); st.setProperty('--val', t.val);
+  st.setProperty('--foot', t.foot); st.setProperty('--hl', t.hl);
+}
+var SLIDES = [
+  {key:'top_points',       title:'Top Point Earners',     sub:'All-time Klawsome Rewards points', fmt:'points'},
+  {key:'top_tokens_today', title:"Today's Top Players",      sub:'Ranked by tokens bought today',      fmt:'none'},
+  {key:'top_tokens_month', title:"This Month's Top Players", sub:'Ranked by tokens bought this month', fmt:'none'},
+  {key:'most_visits_week', title:'Most Visits This Week', sub:'Days visited in the last 7 days', fmt:'days'},
+  {key:'newest_members',   title:'Welcome to the Klawsome Family!', sub:'Our newest Klawsome Rewards members', fmt:'joined'},
+  {key:'longest_members',  title:'Our Longest Members',   sub:'Thank you for sticking with us!', fmt:'since'},
+  {key:'club_members',     title:'Pro Pass',              club:true}
+];
+var groups = {}, active = [], idx = 0, version = null, failures = 0;
+
+(function(){ // decorative dot row in template colours
+  var cols = ['#ff6b9d','#a8e6cf','#c5cae9','#ffe08a','#ffb3cf'], h = '';
+  for (var i = 0; i < 24; i++) h += '<i style="background:' + cols[i % cols.length] + '"></i>';
+  document.getElementById('dotrow').innerHTML = h;
+})();
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function num(v){ var n = Number(String(v).replace(/[^0-9.\-]/g,'')); return isNaN(n) ? 0 : n; }
+
+/* a number that counts up from 0 when its slide appears */
+function counter(n, prefix, suffix, decimals){
+  return '<span class="cnt" data-n="' + n + '" data-p="' + esc(prefix || '') + '" data-s="' + esc(suffix || '') +
+    '" data-d="' + (decimals || 0) + '">' + esc((prefix || '') + fmtNum(n, decimals) + (suffix || '')) + '</span>';
+}
+function fmtNum(n, d){ return d ? n.toFixed(d) : Math.round(n).toLocaleString(); }
+function countUp(root){
+  var els = root.querySelectorAll('.cnt'), start = null, dur = 1300;
+  if (!els.length) return;
+  function frame(t){
+    if (start === null) start = t;
+    var k = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - k, 3);
+    for (var i = 0; i < els.length; i++){
+      var el = els[i], n = Number(el.getAttribute('data-n')), d = Number(el.getAttribute('data-d'));
+      el.textContent = el.getAttribute('data-p') + fmtNum(n * e, d) + el.getAttribute('data-s');
+    }
+    if (k < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function valHtml(f, r){
+  var n = num(r.value);
+  if (f === 'points') return counter(n, '', ' pts');
+  if (f === 'money')  return counter(n, '$', '', 2);
+  if (f === 'days')   return counter(n, '', n === 1 ? ' day' : ' days');
+  if (f === 'since')  return esc('since ' + r.value);
+  if (f === 'joined') return esc('joined ' + r.value);
+  if (f === 'purchases'){ var p = num(r.detail); return counter(p, '', p === 1 ? ' purchase' : ' purchases'); }
+  return '';
+}
+
+function load(){
+  google.script.run
+    .withSuccessHandler(function(d){ failures = 0; version = d.version; build(d.rows); })
+    .withFailureHandler(function(){ failures++; markStale(); })
+    .getTvData();
+}
+function poll(){
+  google.script.run
+    .withSuccessHandler(function(v){ failures = 0; if (v !== version) load(); else markStale(); })
+    .withFailureHandler(function(){ failures++; markStale(); })
+    .getTvVersion();
+}
+function markStale(){ document.getElementById('updated').className = failures > 2 ? 'stale' : ''; }
+
+function build(rows){
+  groups = {};
+  rows.forEach(function(r){ (groups[r.section] = groups[r.section] || []).push(r); });
+
+  var tilesEl = document.getElementById('tiles');
+  tilesEl.innerHTML = (groups.tile || []).map(function(t){
+    return '<div class="tile"><b>' + counter(num(t.value)) + '</b><span>' + esc(t.name) + '</span></div>';
+  }).join('');
+  countUp(tilesEl);
+
+  var meta = (groups.meta || [])[0];
+  document.getElementById('updated').textContent = meta ? 'Updated ' + meta.value : '';
+
+  active = SLIDES.filter(function(s){ return s.club || (groups[s.key] && groups[s.key].length); });
+  if (idx >= active.length) idx = 0;
+  document.getElementById('stage').innerHTML = active.map(function(s){
+    return '<div class="slide">' + (s.club ? clubHtml() : listHtml(s)) + '</div>';
+  }).join('');
+  show(idx);
+}
+
+function listHtml(s){
+  var rows = groups[s.key].slice(0, 10);
+  return '<h1>' + esc(s.title) + '</h1><div class="sub">' + esc(s.sub) + '</div>' +
+    '<div class="list' + (rows.length <= 5 ? ' one' : '') + '">' +
+    rows.map(function(r, i){
+      var n = num(r.rank), v = valHtml(s.fmt, r);
+      return '<div class="row r' + n + '" style="--c:' + ACCENTS[i % ACCENTS.length] + '"><div class="rank">' + n + '</div>' +
+        '<div class="name">' + esc(r.name) + '</div>' + (v ? '<div class="val">' + v + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+}
+
+function clubHtml(){
+  var m = groups.club_members || [];
+  var left = m.length
+    ? '<h1>Pro Pass Members</h1><div class="sub">Thank you for being a Pro Pass member!</div>' +
+      '<div class="names' + (m.length <= 10 ? ' big' : '') + '">' + m.map(function(x, i){
+        return '<div style="--c:' + ACCENTS[i % ACCENTS.length] + '">' + esc(x.name) + '</div>'; }).join('') + '</div>'
+    : '<h1>Pro Pass</h1><div class="empty">Be one of our very first Pro Pass members!</div>';
+  return '<div class="club"><div>' + left + '</div>' +
+    '<div class="join"><img class="circ" src="' + ASSETS.logoC + '" alt="">' +
+    '<h2>Get your Pro Pass!</h2><ul class="perks">' +
+    CFG.perks.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+    '<div class="qr"><img src="' + ASSETS.qr + '" alt="Scan to join"></div>' +
+    '<small>Scan to join, or ask at the counter!</small></div></div>';
+}
+
+function show(i){
+  var els = document.querySelectorAll('.slide');
+  for (var k = 0; k < els.length; k++) els[k].className = 'slide' + (k === i ? ' on' : '');
+  applyTheme(i);
+  if (els[i]) countUp(els[i]);
+  document.getElementById('prog').innerHTML = active.map(function(_, k){
+    return '<span' + (k === i ? ' class="on"' : '') + '></span>'; }).join('');
+}
+function next(){ if (!active.length) return; idx = (idx + 1) % active.length; show(idx); }
+
+function fit(){
+  var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  document.getElementById('cv').style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+}
+window.addEventListener('resize', fit);
+fit();
+load();
+setInterval(next, CFG.slideSeconds * 1000);
+setInterval(poll, CFG.pollSeconds * 1000);
+</script>
+<script>
+/* ===== Klawsome TV (banner-free) =====
+   Reads everything from the Apps Script web app's JSON feed. No logins, tokens or customer data live in this file. */
+var API = 'https://script.google.com/macros/s/AKfycbzb50ZyCO3xVB4bjDjJYTGCsci8M7ChHJcMyyV17u5D69L5b_Skm5pd23v3695kc_Br/exec';
+(function(){
+  var q = location.search.match(/[?&]api=([^&]+)/);
+  if (q) API = decodeURIComponent(q[1]);
+})();
+function getJSON(params){
+  return fetch(API + '?' + params + '&t=' + Date.now(), {cache: 'no-store'}).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+}
+/* stand-in for google.script.run so the slideshow code is identical to the Apps Script version */
+window.google = {script: {run: (function(){
+  var ok = function(){}, fail = function(){};
+  var o = {
+    withSuccessHandler: function(f){ ok = f; return o; },
+    withFailureHandler: function(f){ fail = f; return o; },
+    getTvData: function(){ var a = ok, b = fail; getJSON('page=data').then(a, b); },
+    getTvVersion: function(){ var a = ok, b = fail; getJSON('page=version').then(function(d){ a(d.version); }, b); }
+  };
+  return o;
+})()}};
+function boot(){
+  getJSON('page=data&assets=1').then(function(d){
+    window.BOOT = d;
+    document.getElementById('logoH').src = d.assets.logoH;
+    var s = document.createElement('script');
+    s.text = document.getElementById('app').textContent;
+    document.body.appendChild(s);
+  }, function(){ setTimeout(boot, 15000); }); // no internet yet (e.g. TV just turned on): retry
+}
+boot();
+</script>
+</body></html>
