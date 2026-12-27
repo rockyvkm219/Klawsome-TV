@@ -8,7 +8,9 @@
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden}
   /* everything is laid out on a fixed 1920x1080 canvas, then scaled to fit the screen */
-  #cv{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:visible;transform-origin:center center}
+  #cv{position:fixed;left:50%;top:50%;width:1920px;height:1080px;overflow:visible;transform-origin:center center}
+  #info{position:fixed;left:8px;top:8px;z-index:99;background:rgba(0,0,0,.8);color:#fff;font:16px/1.4 monospace;
+    padding:8px 12px;border-radius:8px;display:none;white-space:pre}
   /* on screens wider/taller than 16:9, let the footer colour run to the screen edges */
   .foot:before{content:"";position:absolute;top:0;bottom:-600px;left:-3000px;right:-3000px;background:inherit;z-index:-1}
   body{background:var(--bg);transition:background-color 1s ease;color:var(--plum);font-family:"Fredoka","Arial Rounded MT Bold","Trebuchet MS",sans-serif}
@@ -88,6 +90,7 @@
     <div id="updated"></div>
   </div>
 </div>
+<div id="info"></div>
 <script type="text/plain" id="app">
 var CFG = window.BOOT.cfg, ASSETS = window.BOOT.assets;
 var ACCENTS = ['#ff8fb8','#a99be0','#f5c95a','#7fb2ea','#6fd3a9'];
@@ -160,7 +163,7 @@ function valHtml(f, r){
 
 function load(){
   google.script.run
-    .withSuccessHandler(function(d){ failures = 0; version = d.version; build(d.rows); })
+    .withSuccessHandler(function(d){ failures = 0; version = d.version; applyDisplay(d.display); build(d.rows); })
     .withFailureHandler(function(){ failures++; markStale(); })
     .getTvData();
 }
@@ -229,11 +232,47 @@ function show(i){
 }
 function next(){ if (!active.length) return; idx = (idx + 1) % active.length; show(idx); }
 
+/* ---- fitting the 1920x1080 design to whatever screen this is ----
+   Some TV browsers (e.g. Silk on Fire TV) report odd sizes, so we measure several ways and use the
+   visible area, and the control page can nudge the size or the page-width mode remotely. */
+var DISPLAY = {size: 100, mode: 'auto', info: false};
+function applyDisplay(d){
+  if (d) DISPLAY = d;
+  var m = document.querySelector('meta[name=viewport]');
+  if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
+  var want = DISPLAY.mode === 'auto' ? 'width=device-width, initial-scale=1' : 'width=' + DISPLAY.mode;
+  if (m.getAttribute('content') !== want) m.setAttribute('content', want);
+  setTimeout(fit, 300);
+  fit();
+}
+function screenBox(){
+  var vv = window.visualViewport, de = document.documentElement;
+  var w = (vv && vv.width) || de.clientWidth || window.innerWidth;
+  var h = (vv && vv.height) || de.clientHeight || window.innerHeight;
+  return {w: w, h: h, x: (vv && vv.offsetLeft) || 0, y: (vv && vv.offsetTop) || 0};
+}
 function fit(){
-  var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-  document.getElementById('cv').style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+  var b = screenBox();
+  var k = Math.min(b.w / 1920, b.h / 1080) * (Number(DISPLAY.size) || 100) / 100;
+  var cv = document.getElementById('cv');
+  cv.style.left = (b.x + b.w / 2) + 'px';
+  cv.style.top = (b.y + b.h / 2) + 'px';
+  cv.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
+  var info = document.getElementById('info');
+  if (DISPLAY.info) {
+    var vv = window.visualViewport;
+    info.style.display = 'block';
+    info.textContent =
+      'window ' + window.innerWidth + ' x ' + window.innerHeight + '\n' +
+      'page   ' + document.documentElement.clientWidth + ' x ' + document.documentElement.clientHeight + '\n' +
+      'visible ' + (vv ? Math.round(vv.width) + ' x ' + Math.round(vv.height) + ' zoom ' + vv.scale : 'n/a') + '\n' +
+      'screen ' + screen.width + ' x ' + screen.height + '  dpr ' + window.devicePixelRatio + '\n' +
+      'mode ' + DISPLAY.mode + '  size ' + DISPLAY.size + '%  scale ' + k.toFixed(3);
+  } else info.style.display = 'none';
 }
 window.addEventListener('resize', fit);
+if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
+setInterval(fit, 3000);
 fit();
 load();
 setInterval(next, CFG.slideSeconds * 1000);
