@@ -297,6 +297,20 @@ document.addEventListener('fullscreenchange', function(){ showHint(); setTimeout
 document.addEventListener('webkitfullscreenchange', function(){ showHint(); setTimeout(fit, 300); });
 showHint();
 
+/* ---- keep the screen awake: ask the browser not to sleep while this page is showing ---- */
+var wakeLock = null;
+function keepAwake(){
+  if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || wakeLock) return;
+  navigator.wakeLock.request('screen').then(function(l){
+    wakeLock = l; l.addEventListener('release', function(){ wakeLock = null; });
+  }).catch(function(){});
+}
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('click', keepAwake);
+document.addEventListener('keydown', keepAwake);
+setInterval(keepAwake, 60000);
+keepAwake();
+
 window.addEventListener('resize', fit);
 if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
 setInterval(fit, 3000);
